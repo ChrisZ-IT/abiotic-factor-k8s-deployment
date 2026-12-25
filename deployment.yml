@@ -47,7 +47,7 @@ spec:
           mountPath: /data/abiotic-factor-server
       containers:
       - name: abiotic-factor-server
-        image: docker.io/chriszit/abiotic-factor-server-base:1.0.1
+        image: docker.io/chriszit/abiotic-factor-server-base:1.0.2
         imagePullPolicy: IfNotPresent
         workingDir: /data/abiotic-factor-server
         resources:
