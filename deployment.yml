@@ -31,28 +31,25 @@ spec:
           configMap:
             name: abiotic-factor-game-configs
       securityContext:
-        fsGroup: 100
-        fsGroupChangePolicy: "OnRootMismatch"
+        runAsUser: 1026
+        runAsGroup: 10
+        runAsNonRoot: true
       initContainers:
       - name: init-steamcmd
         image: docker.io/steamcmd/steamcmd:ubuntu
         imagePullPolicy: Always
-        securityContext:
-          runAsUser: 0
-          runAsGroup: 0
-          runAsNonRoot: false
-        command: ['sh', '-c', 'steamcmd +@sSteamCmdForcePlatformType windows +force_install_dir /data +login anonymous +app_update 2857200 validate +quit && chown -R 1026:100 /data && chmod -R 775 /data']
+        env:
+        - name: HOME
+          value: /tmp
+        command: ['sh', '-c', 'rm -f /data/abiotic-factor-server/steamapps/appmanifest_2857200.acf && steamcmd +@sSteamCmdForcePlatformType windows +force_install_dir /data/abiotic-factor-server +login anonymous +app_update 2857200 validate +quit']
         volumeMounts:
         - name: abiotic-factor-gamefiles-volume
-          mountPath: /data
+          mountPath: /data/abiotic-factor-server
       containers:
       - name: abiotic-factor-server
-        image: docker.io/chriszit/abiotic-factor-server-base:1.0.1
+        image: docker.io/chriszit/abiotic-factor-server-base:1.0.2
         imagePullPolicy: IfNotPresent
-        workingDir: /home/serviceuser/abiotic-factor-server
-        securityContext:
-          runAsUser: 1026
-          runAsGroup: 10
+        workingDir: /data/abiotic-factor-server
         resources:
           limits:
             cpu: "3"
@@ -87,7 +84,7 @@ spec:
           - 'sh'
           - '-c'
           - |
-            wine AbioticFactor/Binaries/Win64/AbioticFactorServer-Win64-Shipping.exe \
+            exec wine AbioticFactor/Binaries/Win64/AbioticFactorServer-Win64-Shipping.exe \
               -SteamServerName="_DOLLAR_SERVER_NAME" \
               -MaxServerPlayers=_DOLLAR_PLAYER_COUNT \
               -WorldSaveName="_DOLLAR_SERVER_NAME" \
@@ -97,9 +94,9 @@ spec:
               -useperfthreads
         volumeMounts:
         - name: abiotic-factor-gamefiles-volume
-          mountPath: /home/serviceuser/abiotic-factor-server
+          mountPath: /data/abiotic-factor-server
         - name: abiotic-factor-saves-volume
-          mountPath: /home/serviceuser/abiotic-factor-server/AbioticFactor/Saved/SaveGames/Server/Worlds
+          mountPath: /data/abiotic-factor-server/AbioticFactor/Saved/SaveGames/Server/Worlds
         - name: abiotic-factor-game-configs
-          mountPath: /home/serviceuser/abiotic-factor-server/AbioticFactor/Saved/SaveGames/Server/Admin.ini
+          mountPath: /data/abiotic-factor-server/AbioticFactor/Saved/SaveGames/Server/Admin.ini
           subPath: Admin.ini
