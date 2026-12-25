@@ -13,5 +13,3 @@ EOF
 RUN useradd --no-log-init -u 1026 -g 100 -m -s /usr/sbin/nologin serviceuser
 
 USER 1026:100
-
-WORKDIR /home/serviceuser
