@@ -1,6 +1,6 @@
 FROM debian:stable-slim
 
-ENV DEBIAN_FRONTEND noninteractive
+ENV DEBIAN_FRONTEND=noninteractive
 
 RUN <<EOF
 set -e
